@@ -15,5 +15,6 @@ namespace KASHOP.DAL.DTOs.Response
         public string UserCreated { get; set; }
         public int CategoryId { get; set; }
         public List<ProductTrnslationResponse> ProductTrnslations { get; set; }
+        public List<string> SubImages { get; set; }
     }
 }

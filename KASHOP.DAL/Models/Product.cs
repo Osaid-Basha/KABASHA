@@ -13,7 +13,9 @@ namespace KASHOP.DAL.Models
         public double Rating { get; set; }
         public string MainImage { get; set; }
         public int CategoryId { get; set; }
+     
         public Category Category { get; set; }
         public List<ProductTrnslation> ProductTrnslations { get; set; }
+        public List<ProductImage> SubImages { get; set; }
     }
 }

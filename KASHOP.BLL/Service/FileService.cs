@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http;
 using System;
+using System.IO;
+using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Text;
 
@@ -12,12 +14,13 @@ namespace KASHOP.BLL.Service
             if(file!= null && file.Length > 0)
             {
                 var fileName =Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                var filePath = Path.Combine(Directory.GetCurrentDirectory(), "images", fileName);
+                var filePath = Path.Combine(Directory.GetCurrentDirectory(),"wwwroot", "images", fileName);
+
                 using (var stream = File.Create(filePath))
                 {
                     await file.CopyToAsync(stream);
                 }
-                return filePath;
+                return fileName;
             }
             return null;
             

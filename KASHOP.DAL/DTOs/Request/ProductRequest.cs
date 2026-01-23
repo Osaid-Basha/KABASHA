@@ -14,5 +14,6 @@ namespace KASHOP.DAL.DTOs.Request
         public IFormFile MainImage { get; set; }
         public int CategoryId { get; set; }
         public List<ProductTrnslationRequest> ProductTrnslations { get; set; }
+        public List<IFormFile> SubImages { get; set; }
     }
 }

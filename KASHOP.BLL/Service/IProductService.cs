@@ -9,6 +9,7 @@ namespace KASHOP.BLL.Service
     public interface IProductService
     {
         Task<ProductResponse> CreateProductAsync(ProductRequest Request);
-        Task<List<ProductResponse>> GetAllProductsAsync(string lang);
+        Task<List<ProductResponse>> GetAllProductsAdminAsync(string lang);
+        Task<List<ProductUserResponse>> GetAllProductsUserAsync(string lang);
     }
 }

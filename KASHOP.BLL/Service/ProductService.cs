@@ -29,10 +29,21 @@ namespace KASHOP.BLL.Service
                 var imagePath = await _fileService.UploadAsync(Request.MainImage);
                 product.MainImage = imagePath;
             }
+            if (Request.SubImages != null)
+            {
+                product.SubImages = new List<ProductImage>();
+                foreach (var image in Request.SubImages)
+                {
+                    var imagePath = await _fileService.UploadAsync(image);
+                    product.SubImages.Add(new ProductImage { ImageName = imagePath });
+                }
+            }
+
+
             var result = await _productRepository.AddAsync(product);
             return result.Adapt<ProductResponse>();
         }
-        public async Task<List<ProductResponse>> GetAllProductsAsync(string lang)
+        public async Task<List<ProductResponse>> GetAllProductsAdminAsync(string lang)
         {
             var Products = await _productRepository.GetAllAsync();
             foreach (var Produc in Products)
@@ -45,6 +56,15 @@ namespace KASHOP.BLL.Service
 
             var response = Products.Adapt<List<ProductResponse>>();
             return response;
+        }
+
+        public Task<List<ProductUserResponse>> GetAllProductsUserAsync(string lang)
+        {
+            var Products =  _productRepository.GetAllAsync();
+            var response = Products.BuildAdapter().AddParameters("lang", lang)
+                .AdaptToType<List<ProductUserResponse>>();
+            return Task.FromResult(response);
+
         }
     }
 }

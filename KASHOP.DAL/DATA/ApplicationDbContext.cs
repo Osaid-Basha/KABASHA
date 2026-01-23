@@ -18,6 +18,7 @@ namespace KASHOP.DAL.DATA
         public DbSet<CategoryTrnslation> categoryTrnslations { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<ProductTrnslation> productTrnslations { get; set; }
+        public DbSet<ProductImage> ProductImages { get; set; }
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IHttpContextAccessor httpContextAccessor)
             : base(options)
