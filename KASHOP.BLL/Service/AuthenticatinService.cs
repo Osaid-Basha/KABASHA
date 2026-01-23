@@ -177,7 +177,7 @@ namespace KASHOP.BLL.Service
                 issuer: _configuration["jwt:ValidIssuer"],
                 audience: _configuration["jwt:ValidAudience"],
                 claims: userClaime,
-                expires: DateTime.UtcNow.AddMinutes(30),
+                expires: DateTime.UtcNow.AddHours(3),
                 signingCredentials: creds);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
