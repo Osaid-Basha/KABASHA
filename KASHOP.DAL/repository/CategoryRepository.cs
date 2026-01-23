@@ -9,7 +9,7 @@ using System.Text;
 
 namespace KASHOP.DAL.repository
 {
-    public class CategoryRepository: ICategoryRepository
+    public class CategoryRepository : ICategoryRepository
     {
         private readonly ApplicationDbContext _context;
 
@@ -18,20 +18,37 @@ namespace KASHOP.DAL.repository
             _context = context;
         }
 
-        public Category Create(Category Request)
+        public async Task<Category> CreateAsync(Category Request)
         {
-            
-            _context.Add(Request);
-            _context.SaveChanges();
+
+            await _context.AddAsync(Request);
+            await _context.SaveChangesAsync();
             return Request;
 
 
         }
 
-        public List<Category> GetAll()
+        public async  Task<List<Category>> GetAllAsync()
         {
-            var Categories = _context.Categories.Include(c => c.CategoryTrnslations).ToList();
+            var Categories = _context.Categories.Include(c => c.CategoryTrnslations).Include(u=>u.User).ToList();
             return Categories;
         }
+
+        public async Task<Category> GetByIdAsync(int id)
+        {
+            return await _context.Categories.Include(c => c.CategoryTrnslations).FirstOrDefaultAsync(c => c.Id == id);
+
+        }
+        public async Task Delete(Category category)
+        {
+            _context.Categories.Remove(category);
+            _context.SaveChangesAsync();
+        }
+        public async Task<Category?> UpdateAsync(Category Category)
+        { 
+            _context.Categories.Update(Category);
+            await _context.SaveChangesAsync();
+            return Category;
+        } 
     }
 }

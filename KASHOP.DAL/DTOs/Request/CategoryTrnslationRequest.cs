@@ -11,3 +11,4 @@ namespace KASHOP.DAL.DTOs.Request
         public string language { get; set; }
     }
 }
+
