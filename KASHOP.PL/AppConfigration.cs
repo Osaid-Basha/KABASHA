@@ -23,6 +23,8 @@ namespace KASHOP.PL
             services.AddScoped<IFileService, FileService>();
             services.AddScoped<IProductRepository, ProductRepository>();
             services.AddScoped<ITokenService, TokenService>();
+            services.AddScoped<ICartService, CartService>();
+            services.AddScoped<ICartRepository, CartRepository>();
         }
     }
 }

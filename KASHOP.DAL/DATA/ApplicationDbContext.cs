@@ -19,6 +19,7 @@ namespace KASHOP.DAL.DATA
         public DbSet<Product> Products { get; set; }
         public DbSet<ProductTrnslation> productTrnslations { get; set; }
         public DbSet<ProductImage> ProductImages { get; set; }
+        public DbSet<Cart> Carts { get; set; }
 
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options, IHttpContextAccessor httpContextAccessor)
             : base(options)
@@ -42,6 +43,11 @@ namespace KASHOP.DAL.DATA
               .WithMany()
                .HasForeignKey(c=>c.CreatedBy)
                 .OnDelete(DeleteBehavior.NoAction);
+            builder.Entity<Cart>()
+          .HasOne(c => c.User)
+          .WithMany()
+           .HasForeignKey(c => c.UserId)
+            .OnDelete(DeleteBehavior.NoAction);
         }
         public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
         {
