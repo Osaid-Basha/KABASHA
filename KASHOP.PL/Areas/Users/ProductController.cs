@@ -30,6 +30,12 @@ namespace KASHOP.PL.Areas.Users
             return Ok(new { massage = _localizer["Success"].Value, products });
 
         }
-       
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetProductDetails([FromRoute] int id, [FromQuery] string lang = "en")
+        {
+            var productDetails = await _productService.GetUserDetails(lang, id);
+            return Ok(new { massage = _localizer["Success"].Value, productDetails });
+        }
+
     }
 }

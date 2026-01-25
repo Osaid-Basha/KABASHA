@@ -62,6 +62,7 @@ namespace KASHOP.PL
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
+            ClockSkew = TimeSpan.Zero,
             ValidIssuer = builder.Configuration["jwt:ValidIssuer"],
             ValidAudience = builder.Configuration["jwt:ValidAudience"],
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["jwt:IssuerSigningKey"]))

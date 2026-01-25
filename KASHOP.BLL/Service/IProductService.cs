@@ -11,5 +11,6 @@ namespace KASHOP.BLL.Service
         Task<ProductResponse> CreateProductAsync(ProductRequest Request);
         Task<List<ProductResponse>> GetAllProductsAdminAsync(string lang);
         Task<List<ProductUserResponse>> GetAllProductsUserAsync(string lang);
+        Task<ProductDetailsUser> GetUserDetails(string lang,int id);
     }
 }

@@ -9,6 +9,7 @@ namespace KASHOP.DAL.repository
     {
         Task<Product> AddAsync(Product product);
         Task<List<Product>> GetAllAsync();
+        Task<Product> GetByIdAsync(int id);
 
     }
 }

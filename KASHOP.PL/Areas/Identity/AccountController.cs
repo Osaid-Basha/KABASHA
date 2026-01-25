@@ -75,5 +75,15 @@ namespace KASHOP.PL.Areas.Identity
             }
             return Ok(result);
         }
+        [HttpPost("RefreshToken")]
+        public async Task<IActionResult> RefreshToken(TokenApiModel tokenApiModel)
+        {
+            var result = await _authenticatinService.RefreshTokenAsync(tokenApiModel);
+            if (!result.Success)
+            {
+                return BadRequest(result);
+            }
+            return Ok(result);
+        }
     }
 }

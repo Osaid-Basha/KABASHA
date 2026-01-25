@@ -25,6 +25,8 @@ namespace KASHOP.PL.Areas.Users
             return Ok(new { massage = _localizer["Success"].Value, categories.Result });
 
         }
+
+
       
     }
 }

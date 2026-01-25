@@ -29,5 +29,17 @@ namespace KASHOP.DAL.repository
             return  Produc;
 
         }
+
+        public Task<Product> GetByIdAsync(int id)
+        {
+
+            var product=_context.Products
+                .Include(c => c.ProductTrnslations)
+                .Include(u => u.User)
+                .FirstOrDefaultAsync(p => p.Id == id);
+            return product;
+
+
+        }
     }
 }

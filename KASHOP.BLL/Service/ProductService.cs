@@ -1,6 +1,5 @@
 ﻿using KASHOP.DAL.DTOs.Request;
 using KASHOP.DAL.DTOs.Response;
-using KASHOP.DAL.Migrations;
 using KASHOP.DAL.Models;
 using KASHOP.DAL.repository;
 using Mapster;
@@ -58,13 +57,22 @@ namespace KASHOP.BLL.Service
             return response;
         }
 
-        public Task<List<ProductUserResponse>> GetAllProductsUserAsync(string lang)
+        public async Task<List<ProductUserResponse>> GetAllProductsUserAsync(string lang)
         {
-            var Products =  _productRepository.GetAllAsync();
+            var Products = await  _productRepository.GetAllAsync();
             var response = Products.BuildAdapter().AddParameters("lang", lang)
                 .AdaptToType<List<ProductUserResponse>>();
-            return Task.FromResult(response);
+            return response;
+            
 
+        }
+
+        public async Task<ProductDetailsUser> GetUserDetails(string lang, int id)
+        {
+            var product = await  _productRepository.GetByIdAsync(id);
+            var response = product.BuildAdapter().AddParameters("lang", lang)
+                .AdaptToType<ProductDetailsUser>();
+            return response;
         }
     }
 }

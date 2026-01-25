@@ -13,6 +13,8 @@ namespace KASHOP.DAL.Models
         public string? street { get; set; }
         public string? CodeResetPassword { get; set; }
         public DateTime? CodeResetPasswordExpires { get; set; }
+        public string? RefreshToken { get; set; }
+        public DateTime? RefreshTokenExpires { get; set; }
 
 
     }

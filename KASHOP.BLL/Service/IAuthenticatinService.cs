@@ -13,5 +13,6 @@ namespace KASHOP.BLL.Service
         Task<bool> ConfirmEmailAsync(string token, string usierId);
         Task<ForgotPasswordResponse> ForgotPasswordAsync(ForgotPasswordRequest request);
         Task<ResetPasswordResponse> ResetPasswordAsync(ResetpasswordRequest request);
+        Task<LoginResponse> RefreshTokenAsync(TokenApiModel tokenApiModel);
     }
 }

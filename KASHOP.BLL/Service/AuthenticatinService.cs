@@ -6,6 +6,7 @@ using Mapster;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System;
@@ -22,13 +23,15 @@ namespace KASHOP.BLL.Service
         private readonly IConfiguration _configuration;
         private readonly IEmailSender _emailSender;
         private readonly SignInManager<ApplicationUser> _signInManager;
+        private readonly ITokenService _tokenService;
 
-        public AuthenticatinService( UserManager<ApplicationUser> userManager,IConfiguration configuration,IEmailSender emailSender,SignInManager<ApplicationUser> signInManager )
+        public AuthenticatinService( UserManager<ApplicationUser> userManager,IConfiguration configuration,IEmailSender emailSender,SignInManager<ApplicationUser> signInManager,ITokenService tokenService )
         {
             _userManager = userManager;
             _configuration = configuration;
             _emailSender = emailSender;
             _signInManager = signInManager;
+            _tokenService = tokenService;
         }
 
         public async Task<LoginResponse> LoginAsync(DAL.DTOs.Request.LoginRequest loginRequest)
@@ -86,12 +89,21 @@ namespace KASHOP.BLL.Service
                     };
                 }
             
+                var token = await _tokenService.GenarateAccessToken(user);
+                var refreshToken = await _tokenService.GenarateRefreshToken();
+                user.RefreshToken = refreshToken;
+                user.RefreshTokenExpires = DateTime.UtcNow.AddMinutes(1);
+                await _userManager.UpdateAsync(user);
                 return new LoginResponse
                 {
                     Success = true,
                     Massege = "Login successful.",
-                    AccessToken = await GenerateAccessToken(user)
+                    AccessToken = token,
+                    RefreshToken = refreshToken
                 };
+
+
+
 
 
             }
@@ -106,7 +118,6 @@ namespace KASHOP.BLL.Service
             }
 
         }
-
         public async Task<RegisterResponse> RegisterAsync(DAL.DTOs.Request.RegisterRequest registerRequest)
         {
             try {  var user = registerRequest.Adapt<ApplicationUser>();
@@ -156,33 +167,6 @@ namespace KASHOP.BLL.Service
 
 
         }
-
-        private async Task<string> GenerateAccessToken(ApplicationUser user)
-        {
-            var roles = await _userManager.GetRolesAsync(user);
-            var userClaime=new List<Claim>()
-            {
-                new Claim(ClaimTypes.NameIdentifier,user.Id),
-                new Claim(ClaimTypes.Name,user.UserName),
-                new Claim(ClaimTypes.Email,user.Email),
-                new Claim(ClaimTypes.Role,string.Join(',', roles))
-
-
-            };
-           
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["jwt:IssuerSigningKey"]));
-            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-            var token = new JwtSecurityToken(
-                issuer: _configuration["jwt:ValidIssuer"],
-                audience: _configuration["jwt:ValidAudience"],
-                claims: userClaime,
-                expires: DateTime.UtcNow.AddHours(3),
-                signingCredentials: creds);
-
-            return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
         public async Task<ForgotPasswordResponse> ForgotPasswordAsync(DAL.DTOs.Request.ForgotPasswordRequest request)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
@@ -211,7 +195,6 @@ namespace KASHOP.BLL.Service
 
 
         }
-
         public async Task<ResetPasswordResponse> ResetPasswordAsync(ResetpasswordRequest request)
         {
             var user = await _userManager.FindByEmailAsync(request.Email);
@@ -253,8 +236,37 @@ namespace KASHOP.BLL.Service
             };
 
         }
+        public async Task<LoginResponse> RefreshTokenAsync(TokenApiModel tokenApiModel)
+        {
+            var principal =  _tokenService.GetPrincipalFormExpiredToken(tokenApiModel.AccessToken);
+            var userName = principal.Identity.Name;
+            var user = await _userManager.Users.FirstOrDefaultAsync(x => x.UserName == userName);
+            if (user is null || user.RefreshToken != tokenApiModel.RefreshToken || user.RefreshTokenExpires <= DateTime.UtcNow)
+            {
+                return new LoginResponse
+                {
+                    Success = false,
+                    Massege = "Invalid access token.",
+                    Errors = new List<string> { "User not found." }
+                };
+            }
+           
+            var newAccessToken = await _tokenService.GenarateAccessToken(user);
+            var newRefreshToken = await _tokenService.GenarateRefreshToken();
+            user.RefreshToken = newRefreshToken;
+            user.RefreshTokenExpires = DateTime.UtcNow.AddDays(7);
+            await _userManager.UpdateAsync(user);
+            return new LoginResponse
+            {
+                Success = true,
+                Massege = "Token refreshed successfully.",
+                AccessToken = newAccessToken,
+                RefreshToken = newRefreshToken
+            };
 
-      
+        }
+
+
     }
  }
 

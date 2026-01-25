@@ -24,18 +24,23 @@ namespace KASHOP.BLL.MapsterConfiguration
             TypeAdapterConfig<ProductRequest, Product>
     .NewConfig()
     .Ignore(dest => dest.MainImage);
+
             TypeAdapterConfig<Product, ProductUserResponse>
-                .NewConfig()
-                .Map(dest => dest.Name, src => src.ProductTrnslations
-                    .Where(t => t.language == MapContext.Current.Parameters["lang"].ToString())
-                    .Select(t => t.Name)
-                    .FirstOrDefault());
-            TypeAdapterConfig<Product, ProductUserResponse>
-                .NewConfig()
-                .Map(dest => dest.Description, src => src.ProductTrnslations
-                    .Where(t => t.language == MapContext.Current.Parameters["lang"].ToString())
-                    .Select(t => t.Description)
-                    .FirstOrDefault());
+       .NewConfig()
+       .Map(dest => dest.Name, src => src.ProductTrnslations
+           .Where(t => t.language == MapContext.Current.Parameters["lang"].ToString())
+           .Select(t => t.Name)
+           .FirstOrDefault())
+
+       .Map(dest => dest.Description, src => src.ProductTrnslations
+           .Where(t => t.language == MapContext.Current.Parameters["lang"].ToString())
+           .Select(t => t.Description)
+           .FirstOrDefault())
+
+       .Map(dest => dest.MainImage, src =>
+           src.MainImage != null
+               ? $"http://localhost:5000/images/{Path.GetFileName(src.MainImage)}"
+               : null);
 
             TypeAdapterConfig<Product, ProductResponse>
                 .NewConfig()
@@ -44,6 +49,19 @@ namespace KASHOP.BLL.MapsterConfiguration
                     ? src.SubImages.Select(si => $"http://localhost:5000/images/{Path.GetFileName(si.ImageName)}").ToList()
                     : new List<string>());
 
+
+
+            TypeAdapterConfig<Product, ProductDetailsUser>
+.NewConfig()
+.Map(dest => dest.Name, src => src.ProductTrnslations
+   .Where(t => t.language == MapContext.Current.Parameters["lang"].ToString())
+   .Select(t => t.Name)
+   .FirstOrDefault())
+
+.Map(dest => dest.Description, src => src.ProductTrnslations
+   .Where(t => t.language == MapContext.Current.Parameters["lang"].ToString())
+   .Select(t => t.Description)
+   .FirstOrDefault());
 
 
 
