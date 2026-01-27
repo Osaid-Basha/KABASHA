@@ -10,7 +10,6 @@ namespace KASHOP.PL
         public static void Config(IServiceCollection services)
         {
 
-            // make IHttpContextAccessor available for ApplicationDbContext to get current user
             services.AddHttpContextAccessor();
 
             services.AddScoped<ICategoryRepository, CategoryRepository>();
@@ -25,6 +24,9 @@ namespace KASHOP.PL
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<ICartService, CartService>();
             services.AddScoped<ICartRepository, CartRepository>();
+            services.AddScoped<ICheckoutService, CheckoutService >();
+            services.AddScoped<IOrderRepository,OrderRepository>();
+
         }
     }
 }

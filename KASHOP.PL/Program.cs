@@ -1,4 +1,5 @@
 ﻿
+using KASHOP.BLL;
 using KASHOP.BLL.MapsterConfiguration;
 using KASHOP.BLL.Service;
 using KASHOP.DAL.DATA;
@@ -13,6 +14,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using Stripe;
 using System.Globalization;
 using System.Text;
 
@@ -47,7 +49,8 @@ namespace KASHOP.PL
 
             }
             ).AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders();
-
+            builder.Services.Configure<StripeSettings>(builder.Configuration.GetSection("Stripe"));
+            StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
             builder.Services.AddAuthentication(opt => {
                 opt.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 opt.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
