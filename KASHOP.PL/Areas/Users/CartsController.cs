@@ -42,9 +42,8 @@ namespace KASHOP.PL.Areas.Users
             var result = _cartService.ClearCartAsync(userId);
             return Ok(new { message = _localizer["Success"].Value,result.Result });
         }
-      
 
 
 
-        }
+    }
 }
