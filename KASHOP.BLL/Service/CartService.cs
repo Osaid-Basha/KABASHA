@@ -42,11 +42,23 @@ namespace KASHOP.BLL.Service
                     Errors = new List<string> { "The requested quantity exceeds available stock." }
                 };
             }
-           
-            var cartItem = request.Adapt<Cart>();
-            cartItem.UserId = userId;
+            var CartItemUser= await _cartRepository.GetCartItemAsync(userId,request.ProductId);
+            if (CartItemUser is not null)
+            {
+                CartItemUser.Count += request.Count;
+                await _cartRepository.updateCartAsync(CartItemUser);
 
-            await _cartRepository.AddAsync(cartItem);
+            }
+            else
+            {
+                var cartItem = request.Adapt<Cart>();
+                cartItem.UserId = userId;
+                await _cartRepository.AddAsync(cartItem);
+
+            }
+
+
+            
             return new BaseResponse
             {
                 Success = true,
@@ -55,5 +67,40 @@ namespace KASHOP.BLL.Service
 
 
         }
+
+        public async Task<CartSummaryResponse> GetCartSummaryAsync(string userId, string lang = "en")
+        {
+            var cartItems = await _cartRepository.GetCartByUserIdAsync(userId);
+            var cartResponseItems = cartItems.Adapt<CartResponse>();
+            var item = cartItems.Select(c => new CartResponse
+            {
+                ProductId = c.ProductId,
+                ProductName = c.Product.ProductTrnslations.FirstOrDefault(c => c.language == lang)?.Name ?? c.Product.ProductTrnslations.FirstOrDefault(ct => ct.language == "en").Name,
+                Count = c.Count,
+                Price = c.Product.Price
+
+            });
+            return new CartSummaryResponse
+            {
+                Items = item.ToList()
+               
+            };
+
+        }
+        public async Task<BaseResponse> ClearCartAsync(string userId)  
+        {
+
+            await _cartRepository.ClearCartAsync(userId);
+
+            return new BaseResponse
+            {
+                Success = true,
+                Massege = "Cart cleared successfully",
+                Errors = null,
+
+            };
+          
+        }
+        
     }
 }

@@ -8,7 +8,7 @@ namespace KASHOP.DAL.DTOs.Response
     {
         public List<CartResponse> Items { get; set; } 
         
-        public decimal CartTotal => Items != null ? Items.Sum(i => i.PriceTotal) : 0;
+        public decimal CartTotal => Items.Sum(i => i.PriceTotal) ;
 
     }
 }
