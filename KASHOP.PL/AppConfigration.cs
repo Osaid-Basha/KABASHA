@@ -26,6 +26,7 @@ namespace KASHOP.PL
             services.AddScoped<ICartRepository, CartRepository>();
             services.AddScoped<ICheckoutService, CheckoutService >();
             services.AddScoped<IOrderRepository,OrderRepository>();
+            services.AddScoped<IOrderItemRepository, OrderItemRepository>();
 
         }
     }

@@ -18,13 +18,15 @@ namespace KASHOP.BLL.Service
         private readonly IOrderRepository _orderRepository;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IEmailSender _emailSender;
+        private readonly IOrderItemRepository _orderItemRepository;
 
-        public CheckoutService(ICartRepository cartRepository,IOrderRepository orderRepository,UserManager<ApplicationUser> userManager, IEmailSender emailSender)
+        public CheckoutService(ICartRepository cartRepository,IOrderRepository orderRepository,UserManager<ApplicationUser> userManager, IEmailSender emailSender,IOrderItemRepository orderItemRepository)
         {
             _cartRepository = cartRepository;
             _orderRepository = orderRepository;
             _userManager = userManager;
             _emailSender = emailSender;
+            _orderItemRepository = orderItemRepository;
         }
 
        
@@ -145,15 +147,29 @@ namespace KASHOP.BLL.Service
             await _orderRepository.UpdateAsync(order);
 
             var user =await _userManager.FindByIdAsync(userId);
-            await _emailSender.SendEmailAsync(user.Email, "Payment Successfully", "<h2>Thankyou .... </h2>");
+            var cartItems = await _cartRepository.GetCartByUserIdAsync(userId);
+            var orderItems=new List<OrderItem>();
+            foreach (var cartItem in cartItems) 
+            {
+                var orderItem = new OrderItem
+                {
+                    OrderId = order.Id,
+                    ProductId = cartItem.ProductId,
+                    UnitPrice = cartItem.Product.Price,
+                    Quantity = cartItem.Count,
+                    TotalPrice = cartItem.Product.Price * cartItem.Count, 
+                    
+                };
+                orderItems.Add(orderItem);
+                
+            }
+            await _orderItemRepository.CreateAsync(orderItems);
+            await _emailSender.SendEmailAsync(user.Email, "Payment Successfully", "<h2>Thank you .... </h2>");
             return new CheckoutResponse
             {
                 Success = true,
                 Massege = "Payment Completed Succesfully",
             };
-
-
-
 
         }
     }
