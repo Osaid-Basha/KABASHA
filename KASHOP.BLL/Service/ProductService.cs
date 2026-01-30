@@ -3,6 +3,7 @@ using KASHOP.DAL.DTOs.Response;
 using KASHOP.DAL.Models;
 using KASHOP.DAL.repository;
 using Mapster;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -57,10 +58,17 @@ namespace KASHOP.BLL.Service
             return response;
         }
 
-        public async Task<List<ProductUserResponse>> GetAllProductsUserAsync(string lang)
+        public async Task<List<ProductUserResponse>> GetAllProductsUserAsync(string lang = "en", int page=1,int limit=3,string ? search=null, string? description=null)
         {
-            var Products = await  _productRepository.GetAllAsync();
-            var response = Products.BuildAdapter().AddParameters("lang", lang)
+            var query = _productRepository.Query();
+            if(search is not null)
+            {
+                query=query.Where(p=>p.ProductTrnslations.Any(t => t.language == lang && t.Name.Contains(search) || t.Description.Contains(description) ));
+            }
+            var totalCount = await query.CountAsync();
+
+            query = query.Skip((page - 1) * limit).Take(limit);
+            var response = query.BuildAdapter().AddParameters("lang", lang)
                 .AdaptToType<List<ProductUserResponse>>();
             return response;
             

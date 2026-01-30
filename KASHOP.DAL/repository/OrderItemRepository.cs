@@ -16,7 +16,7 @@ namespace KASHOP.DAL.repository
         }
         public async Task CreateAsync(List<OrderItem> request)
         {
-            await _context.AddAsync(request);
+            await _context.AddRangeAsync(request);
             await _context.SaveChangesAsync();
  
         }

@@ -19,14 +19,16 @@ namespace KASHOP.BLL.Service
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IEmailSender _emailSender;
         private readonly IOrderItemRepository _orderItemRepository;
+        private readonly IProductRepository _productRepository;
 
-        public CheckoutService(ICartRepository cartRepository,IOrderRepository orderRepository,UserManager<ApplicationUser> userManager, IEmailSender emailSender,IOrderItemRepository orderItemRepository)
+        public CheckoutService(ICartRepository cartRepository,IOrderRepository orderRepository,UserManager<ApplicationUser> userManager, IEmailSender emailSender,IOrderItemRepository orderItemRepository,IProductRepository productRepository)
         {
             _cartRepository = cartRepository;
             _orderRepository = orderRepository;
             _userManager = userManager;
             _emailSender = emailSender;
             _orderItemRepository = orderItemRepository;
+            _productRepository = productRepository;
         }
 
        
@@ -149,6 +151,7 @@ namespace KASHOP.BLL.Service
             var user =await _userManager.FindByIdAsync(userId);
             var cartItems = await _cartRepository.GetCartByUserIdAsync(userId);
             var orderItems=new List<OrderItem>();
+            var productUpdated= new List<(int productId,int quantity)>();
             foreach (var cartItem in cartItems) 
             {
                 var orderItem = new OrderItem
@@ -161,9 +164,12 @@ namespace KASHOP.BLL.Service
                     
                 };
                 orderItems.Add(orderItem);
+                productUpdated.Add((cartItem.ProductId, cartItem.Count));
                 
             }
             await _orderItemRepository.CreateAsync(orderItems);
+            await _productRepository.DecreaseQuantitesAsync(productUpdated);
+            await _cartRepository.ClearCartAsync(userId);
             await _emailSender.SendEmailAsync(user.Email, "Payment Successfully", "<h2>Thank you .... </h2>");
             return new CheckoutResponse
             {

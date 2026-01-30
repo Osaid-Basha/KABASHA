@@ -22,20 +22,26 @@ namespace KASHOP.PL.Areas.Users
             _localizer = localizer;
         }
 
-    
-        [HttpGet("")]
-        public async Task<IActionResult> GetAllProducts([FromQuery] string lang = "en")
-        {
-            var products = await _productService.GetAllProductsUserAsync(lang);
-            return Ok(new { massage = _localizer["Success"].Value, products });
 
+        [HttpGet("")]
+        public async Task<IActionResult> GetAllProducts([FromQuery] string lang = "en", [FromQuery] int page = 1, [FromQuery] int limit = 3, [FromQuery] string search = null, [FromQuery] string? description = null)
+        {
+            {
+                var products = await _productService.GetAllProductsUserAsync(lang, page, limit, search, description);
+                return Ok(new { massage = _localizer["Success"].Value, products });
+
+            }
         }
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetProductDetails([FromRoute] int id, [FromQuery] string lang = "en")
         {
             var productDetails = await _productService.GetUserDetails(lang, id);
             return Ok(new { massage = _localizer["Success"].Value, productDetails });
         }
+
+
+
 
     }
 }
